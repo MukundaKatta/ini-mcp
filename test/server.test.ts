@@ -34,3 +34,20 @@ test('round-trip preserves data', () => {
 test('rejects non-object root', () => {
   assert.throws(() => jsonToIni([1, 2] as unknown as Record<string, unknown>));
 });
+
+test('rejects null root', () => {
+  assert.throws(() => jsonToIni(null as unknown as Record<string, unknown>));
+});
+
+test('parses empty input as empty object', () => {
+  assert.deepEqual(iniToJson(''), {});
+});
+
+test('ignores comment lines', () => {
+  assert.deepEqual(iniToJson('; a comment\na=b\n'), { a: 'b' });
+});
+
+test('round-trips nested sections', () => {
+  const orig = { a: { b: { c: 'd' } } };
+  assert.deepEqual(iniToJson(jsonToIni(orig)), orig);
+});
